@@ -138,7 +138,7 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-Or use the demo accounts listed in [README.md](README.md#demo-accounts).
+Or use the demo accounts listed in [README.md](README.md#demo).
 
 ---
 
