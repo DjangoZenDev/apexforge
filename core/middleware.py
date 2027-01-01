@@ -81,15 +81,61 @@ class FreeVersionMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        # request.resolver_match is only available here, not in __call__.
         from django.conf import settings
         path = request.path_info
         if any(path.startswith(p) for p in self.SKIP_PREFIXES):
-            return self.get_response(request)
-        if request.user.is_authenticated:
-            match = getattr(request, "resolver_match", None)
-            locked = getattr(settings, "FREE_EDITION_LOCKED_NAMESPACES", frozenset())
-            if match and match.namespace in locked:
-                from django.shortcuts import redirect
-                from django.urls import reverse
-                return redirect(reverse("core:upgrade"))
+            return None
+        match = request.resolver_match
+        locked = getattr(settings, "FREE_EDITION_LOCKED_NAMESPACES", frozenset())
+        if match and match.namespace and match.namespaces[0] in locked:
+            from django.shortcuts import redirect
+            from django.urls import reverse
+            return redirect(reverse("core:upgrade"))
+        return None
+
+
+class FanAccessMiddleware:
+    """
+    Deny-by-default for Fan / Investor accounts.
+
+    Anyone can self-register, and self-registration always creates a
+    Fan / Investor account, so these accounts must never reach club data.
+    They may only use the fan portal, their own account pages and the public
+    pages listed below; every other page redirects to the fan portal.
+
+    Runs in process_view, because request.resolver_match is only set after
+    URL resolution (it is still None inside __call__).
+    """
+    FAN_ALLOWED_NAMESPACES = frozenset({"fans", "accounts"})
+    FAN_ALLOWED_VIEWS = frozenset({
+        ("core", "landing"), ("core", "help"), ("core", "upgrade"),
+        ("core", "public_faq"), ("core", "terms"), ("core", "privacy"),
+        ("core", "contact"), ("core", "notifications"),
+        ("core", "notif_read"), ("core", "notif_read_all"),
+    })
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
         return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        user = getattr(request, "user", None)
+        if not (user and user.is_authenticated and user.is_fan_investor):
+            return None
+        match = request.resolver_match
+        if match is None or not match.namespace:
+            return None  # non-namespaced: offline page, i18n, admin (is_staff-gated)
+        top = match.namespaces[0] if match.namespaces else match.namespace
+        if top in self.FAN_ALLOWED_NAMESPACES or (top, match.url_name) in self.FAN_ALLOWED_VIEWS:
+            return None
+        from django.contrib import messages
+        from django.shortcuts import redirect
+        from django.utils.translation import gettext as _
+        messages.warning(request, _("This area is for club staff only. You have been redirected to your fan portal."))
+        return redirect("fans:portal")

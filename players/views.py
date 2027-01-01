@@ -13,9 +13,11 @@ from django.views.decorators.http import require_POST
 from .models import Player, PlayerStats, InjuryLog, PerformanceMetric
 from .forms import PlayerForm, PlayerStatsForm, InjuryLogForm, PerformanceMetricForm
 from core.pdf import player_profile_pdf
+from core.decorators import staff_required, coach_or_manager_required
 
 
 @login_required
+@staff_required
 def player_list(request):
     qs = Player.objects.prefetch_related("rosters__team")
     # Filter by active club via roster → team → club
@@ -50,6 +52,7 @@ def player_list(request):
 
 
 @login_required
+@staff_required
 def player_detail(request, pk):
     player = get_object_or_404(Player, pk=pk)
     stats   = PlayerStats.objects.filter(player=player).select_related("team", "season")
@@ -77,6 +80,7 @@ def player_detail(request, pk):
 
 
 @login_required
+@coach_or_manager_required
 def player_create(request):
     form = PlayerForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
@@ -90,6 +94,7 @@ def player_create(request):
 
 
 @login_required
+@coach_or_manager_required
 def player_edit(request, pk):
     player = get_object_or_404(Player, pk=pk)
     form = PlayerForm(request.POST or None, request.FILES or None, instance=player)
@@ -113,6 +118,7 @@ def player_delete(request, pk):
 
 
 @login_required
+@coach_or_manager_required
 def add_stats(request, pk):
     player = get_object_or_404(Player, pk=pk)
     form = PlayerStatsForm(request.POST or None, initial={"player": player})
@@ -126,6 +132,7 @@ def add_stats(request, pk):
 
 
 @login_required
+@coach_or_manager_required
 def add_injury(request, pk):
     player = get_object_or_404(Player, pk=pk)
     form = InjuryLogForm(request.POST or None)
@@ -143,6 +150,7 @@ def add_injury(request, pk):
 
 
 @login_required
+@coach_or_manager_required
 def add_metric(request, pk):
     player = get_object_or_404(Player, pk=pk)
     form = PerformanceMetricForm(request.POST or None)
@@ -162,6 +170,7 @@ def add_metric(request, pk):
 
 
 @login_required
+@staff_required
 def export_players_excel(request):
     """Export player list to Excel."""
     import openpyxl
@@ -201,6 +210,7 @@ def export_players_excel(request):
 
 
 @login_required
+@staff_required
 def player_pdf(request, pk):
     player = get_object_or_404(Player, pk=pk)
     return player_profile_pdf(player)

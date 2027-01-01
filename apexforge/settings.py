@@ -50,6 +50,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django_htmx.middleware.HtmxMiddleware",
     "core.middleware.ClubContextMiddleware",
+    "core.middleware.FanAccessMiddleware",
     "core.middleware.ActivityLogMiddleware",
     "core.middleware.FreeVersionMiddleware",
 ]
@@ -116,7 +117,7 @@ STRIPE_SECRET_KEY     = env("STRIPE_SECRET_KEY",     default="sk_test_placeholde
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="whsec_placeholder")
 STRIPE_CURRENCY       = env("STRIPE_CURRENCY",       default="eur")
 
-APEXFORGE_VERSION = "1.0.0"
+APEXFORGE_VERSION = "1.0.1"
 APEXFORGE_EDITION = "free"
 APEXFORGE_SPORT_CHOICES = [
     ("football","Football"),("basketball","Basketball"),("tennis","Tennis"),

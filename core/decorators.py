@@ -44,3 +44,21 @@ def manager_required(view_func):
             return redirect("core:dashboard")
         return view_func(request, *args, **kwargs)
     return wrapper
+
+
+def coach_or_manager_required(view_func):
+    """
+    Allow managing roles (Super Admin, Club Owner, Manager) and coaches.
+    Matches the Edit / Stats / Injury / Metric buttons on the player page.
+    """
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect("accounts:login")
+        if not (request.user.can_manage or request.user.is_coach):
+            messages.warning(request, _("You do not have permission to access this page."))
+            if request.user.is_fan_investor:
+                return redirect("fans:portal")
+            return redirect("core:dashboard")
+        return view_func(request, *args, **kwargs)
+    return wrapper

@@ -1,6 +1,6 @@
 # ApexForge — Installation Guide
 
-**Version:** 1.0.0 &nbsp;|&nbsp; **Vendor:** DjangoZen &nbsp;|&nbsp; **Support:** https://djangozen.com/support/
+**Version:** 1.0.1 &nbsp;|&nbsp; **Vendor:** DjangoZen &nbsp;|&nbsp; **Support:** https://djangozen.com/support/
 
 ---
 

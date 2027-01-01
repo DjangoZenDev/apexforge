@@ -1,7 +1,7 @@
 # ApexForge — Free / Community Edition
 
 **Sport management platform for clubs, academies, and teams**
-**Vendor:** [DjangoZen](https://djangozen.com)  ·  **Version:** 1.0.0
+**Vendor:** [DjangoZen](https://djangozen.com)  ·  **Version:** 1.0.1
 
 ![ApexForge — Sport Management Platform](docs/images/0_hero.png)
 
